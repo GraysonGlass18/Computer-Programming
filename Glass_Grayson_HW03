@@ -1,0 +1,255 @@
+ALL CODE IS LISTED IN THIS FILE, BOTH SAFEINPUT AND TIC TAC TOE. SCROLL DOWN TO SEE
+
+afeInput:
+
+import java.util.Scanner;
+
+public class SafeInput
+{
+    public static int getRangedInt(Scanner console, String prompt, int low, int high)
+    {
+        int value;
+
+        while (true)
+        {
+            System.out.print(prompt + " (" + low + "-" + high + "): ");
+
+            if (console.hasNextInt())
+            {
+                value = console.nextInt();
+                console.nextLine();
+
+                if (value >= low && value <= high)
+                {
+                    return value;
+                }
+                else
+                {
+                    System.out.println("Number must be between " + low + " and " + high + ".");
+                }
+            }
+            else
+            {
+                System.out.println("Please enter a valid integer.");
+                console.nextLine();
+            }
+        }
+    }
+
+    public static boolean getYNConfirm(Scanner console, String prompt)
+    {
+        String response;
+
+        while (true)
+        {
+            System.out.print(prompt + " (Y/N): ");
+            response = console.nextLine().trim();
+
+            if (response.equalsIgnoreCase("Y"))
+            {
+                return true;
+            }
+            else if (response.equalsIgnoreCase("N"))
+            {
+                return false;
+            }
+            else
+            {
+                System.out.println("Please enter Y or N.");
+            }
+        }
+    }
+}
+
+
+
+TIC TAC TOE:
+
+
+import java.util.Scanner;
+
+public class TicTacToe
+{
+    private static final int ROW = 3;
+    private static final int COL = 3;
+    private static String[][] board = new String[ROW][COL];
+
+    public static void main(String[] args)
+    {
+        Scanner console = new Scanner(System.in);
+        boolean playAgain = true;
+
+        // Keep playing until the users choose to stop
+        while (playAgain)
+        {
+            clearBoard();
+            String player = "X";
+            boolean gameOver = false;
+
+            // Continue taking turns until someone wins or the game ties
+            while (!gameOver)
+            {
+                display();
+
+                // Get the player's move
+                int rowMove = SafeInput.getRangedInt(console,
+                        "Player " + player + ", enter row", 1, 3) - 1;
+
+                int colMove = SafeInput.getRangedInt(console,
+                        "Player " + player + ", enter column", 1, 3) - 1;
+
+                // Check whether the selected space is available
+                while (!isValidMove(rowMove, colMove))
+                {
+                    System.out.println("That space is already taken. Try again.");
+
+                    rowMove = SafeInput.getRangedInt(console,
+                            "Player " + player + ", enter row", 1, 3) - 1;
+
+                    colMove = SafeInput.getRangedInt(console,
+                            "Player " + player + ", enter column", 1, 3) - 1;
+                }
+
+                // Place the player's mark
+                board[rowMove][colMove] = player;
+
+                // Check for a winner
+                if (isWin(player))
+                {
+                    display();
+                    System.out.println("Player " + player + " wins!");
+                    gameOver = true;
+                }
+                // Check for a tie
+                else if (isTie())
+                {
+                    display();
+                    System.out.println("The game is a tie!");
+                    gameOver = true;
+                }
+                else
+                {
+                    // Switch players
+                    if (player.equals("X"))
+                    {
+                        player = "O";
+                    }
+                    else
+                    {
+                        player = "X";
+                    }
+                }
+            }
+
+            playAgain = SafeInput.getYNConfirm(console,
+                    "Would you like to play again?");
+        }
+
+        System.out.println("Thanks for playing!");
+        console.close();
+    }
+
+    // Clear all spaces on the board
+    private static void clearBoard()
+    {
+        for (int row = 0; row < ROW; row++)
+        {
+            for (int col = 0; col < COL; col++)
+            {
+                board[row][col] = " ";
+            }
+        }
+    }
+
+    // Display the current game board
+    private static void display()
+    {
+        System.out.println("\nCurrent Board:");
+        for (int row = 0; row < ROW; row++)
+        {
+            System.out.println(" " + board[row][0] + " | " +
+                    board[row][1] + " | " + board[row][2]);
+
+            if (row < ROW - 1)
+            {
+                System.out.println("---+---+---");
+            }
+        }
+        System.out.println();
+    }
+
+    // Check whether a move is valid
+    private static boolean isValidMove(int row, int col)
+    {
+        return board[row][col].equals(" ");
+    }
+
+    // Check all possible winning combinations
+    private static boolean isWin(String player)
+    {
+        return isRowWin(player) ||
+                isColWin(player) ||
+                isDiagonalWin(player);
+    }
+
+    // Check horizontal wins
+    private static boolean isRowWin(String player)
+    {
+        for (int row = 0; row < ROW; row++)
+        {
+            if (board[row][0].equals(player) &&
+                    board[row][1].equals(player) &&
+                    board[row][2].equals(player))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Check vertical wins
+    private static boolean isColWin(String player)
+    {
+        for (int col = 0; col < COL; col++)
+        {
+            if (board[0][col].equals(player) &&
+                    board[1][col].equals(player) &&
+                    board[2][col].equals(player))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Check diagonal wins
+    private static boolean isDiagonalWin(String player)
+    {
+        if (board[0][0].equals(player) &&
+                board[1][1].equals(player) &&
+                board[2][2].equals(player))
+        {
+            return true;
+        }
+
+        return board[0][2].equals(player) &&
+                board[1][1].equals(player) &&
+                board[2][0].equals(player);
+    }
+
+    // Check whether the board is full
+    private static boolean isTie()
+    {
+        for (int row = 0; row < ROW; row++)
+        {
+            for (int col = 0; col < COL; col++)
+            {
+                if (board[row][col].equals(" "))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+}
